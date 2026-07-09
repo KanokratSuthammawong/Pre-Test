@@ -26,11 +26,13 @@ jobs:
           node-version: '18'
 
       - name: Install Project Dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install -g newman-reporter-json-summary
 
       - name: Run Postman Suite via Newman
         run: |
-          npx newman run Pre-Test.postman_collection.json -r json-summary --reporter-json-summary-export summary.json
+          npx newman run Pre-Test.postman_collection.json --reporters cli,json-summary --reporter-json-summary-export summary.json
 
       - name: Generate Cucumber HTML Report
         run: node generate-report.js
