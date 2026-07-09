@@ -18,24 +18,21 @@ jobs:
         run: |
           docker run -d --rm --name qa-practice-api -p 8887:8081 rvancea/qa-practice-api:latest
           echo "Waiting for API to be ready..."
-          sleep 8
+          sleep 10
 
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
         with:
           node-version: '18'
 
-      - name: Install Project Dependencies
+      - name: Install Newman Cucumber Reporter
         run: |
-          npm install
-          npm install -g newman-reporter-json-summary
+          npm install -g newman
+          npm install -g newman-reporter-cucumberhtml
 
-      - name: Run Postman Suite via Newman
+      - name: Run Postman and Generate Cucumber HTML Report
         run: |
-          npx newman run Pre-Test.postman_collection.json --reporters cli,json-summary --reporter-json-summary-export summary.json
-
-      - name: Generate Cucumber HTML Report
-        run: node generate-report.js
+          npx newman run Pre-Test.postman_collection.json -r cli,cucumberhtml --reporter-cucumberhtml-export cucumber_report.html
 
       - name: Upload Cucumber Test Report Artifact
         uses: actions/upload-artifact@v4
