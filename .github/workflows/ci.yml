@@ -1,43 +1,40 @@
 name: API Testing & Cucumber Reporting Pipeline
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
   automation-test:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. ดึงโค้ดโปรเจกต์จาก GitHub เข้ามาในบิลด์เซอร์เวอร์
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. เปิดใช้งาน Docker Container ตามที่โจทย์ระบุลิ้งค์ CLI ไว้
       - name: Start QA Practice API Container
         run: |
           docker run -d --rm --name qa-practice-api -p 8887:8081 rvancea/qa-practice-api:latest
-          echo "Waiting for API service to boot up..."
+          echo "Waiting for API to be ready..."
           sleep 8
 
-      # 3. ติดตั้งสภาพแวดล้อม Node.js
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          
-      # 4. ติดตั้งคลังโปรแกรมเสริมจากไฟล์ package.json
+
       - name: Install Project Dependencies
         run: npm install
 
-      # 5. รันสคริปต์ Postman ด้วย Newman เพื่อดึงผลลัพธ์เป็นไฟล์ดิบสรุปข้อมูล (.json)
       - name: Run Postman Suite via Newman
         run: |
-          npx newman run employee-collection.json -r json-summary --reporter-json-summary-export summary.json
+          npx newman run Pre-Test.postman_collection.json -r json-summary --reporter-json-summary-export summary.json
 
-      # 6. รันโค้ดเพื่อสร้างรายงานหน้าตาสวยงามแบบ cucumber-html-reporter
       - name: Generate Cucumber HTML Report
         run: node generate-report.js
 
-      # 7. อัปโหลดไฟล์รายงานขึ้นระบบ เพื่อให้คนเข้ามาตรวจงานสามารถกดโหลดไปเปิดดูได้
       - name: Upload Cucumber Test Report Artifact
         uses: actions/upload-artifact@v4
         with:
