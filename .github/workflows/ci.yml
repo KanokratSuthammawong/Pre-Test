@@ -1,4 +1,4 @@
-name: API Testing & Cucumber Reporting Pipeline
+name: API Testing & HTML Reporting Pipeline
 
 on:
   push:
@@ -25,16 +25,16 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Install Newman Cucumber Reporter
+      - name: Install Newman & HTML Reporter
         run: |
           npm install -g newman
-          npm install -g newman-reporter-cucumberhtml
+          npm install -g newman-reporter-htmlextra
 
-      - name: Run Postman and Generate Cucumber HTML Report
+      - name: Run Postman and Generate HTML Report
         run: |
-          npx newman run Pre-Test.postman_collection.json -r cli,cucumberhtml --reporter-cucumberhtml-export cucumber_report.html
+          npx newman run Pre-Test.postman_collection.json -r cli,htmlextra --reporter-htmlextra-export cucumber_report.html
 
-      - name: Upload Cucumber Test Report Artifact
+      - name: Upload Test Report Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Cucumber-API-Test-Report
